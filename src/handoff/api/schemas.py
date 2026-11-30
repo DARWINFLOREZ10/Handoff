@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from typing import Any
 from uuid import UUID
 
 from pydantic import BaseModel, EmailStr, Field, HttpUrl
@@ -53,7 +54,7 @@ class WorkflowRead(BaseModel):
 
 
 class RunCreateRequest(BaseModel):
-    input_payload: dict = Field(default_factory=dict)
+    input_payload: dict[str, Any] = Field(default_factory=dict)
 
 
 class RunRead(BaseModel):

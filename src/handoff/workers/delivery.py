@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import Any
 from uuid import UUID
 
 import httpx
@@ -20,7 +21,7 @@ from handoff.db.session import async_session_factory
 
 async def post_step(
     url: str,
-    body: dict,
+    body: dict[str, Any],
     idempotency_key: str,
     transport: httpx.AsyncBaseTransport | None = None,
 ) -> httpx.Response:
