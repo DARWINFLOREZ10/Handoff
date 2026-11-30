@@ -33,8 +33,7 @@ jobs:
       DATABASE_URL: postgresql+asyncpg://handoff:handoff@localhost:5432/handoff
       REDIS_URL: redis://localhost:6379/0
       JWT_SECRET_KEY: ci-secret-key-that-is-long-enough-for-hs256
-      CELERY_BROKER_URL: redis://localhost:6379/1
-      CELERY_RESULT_BACKEND: redis://localhost:6379/2
+      ENVIRONMENT: test
 
     steps:
       - uses: actions/checkout@v4

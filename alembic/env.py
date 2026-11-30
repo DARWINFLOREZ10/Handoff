@@ -11,8 +11,7 @@ from handoff.db.base import Base
 
 config = context.config
 
-settings = get_settings()
-sync_url = settings.database_url.replace("postgresql+asyncpg://", "postgresql+psycopg://", 1)
+sync_url = get_settings().sync_database_url
 config.set_main_option("sqlalchemy.url", sync_url.replace("%", "%%"))
 
 if config.config_file_name is not None:
@@ -22,8 +21,6 @@ target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
-    """Run migrations in offline mode."""
-
     context.configure(
         url=sync_url,
         target_metadata=target_metadata,
@@ -36,8 +33,6 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    """Run migrations in online mode."""
-
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
