@@ -5,7 +5,10 @@ import json
 from uuid import UUID, uuid4
 
 import httpx
+import pytest
+from celery.exceptions import Retry
 
+from handoff.db.models import JobStatus
 from handoff.workers.delivery import deliver_job
 from handoff.workers.tasks import deliver_job_task
 
@@ -65,13 +68,13 @@ def test_failure_retries_then_success_is_not_sent_twice(client) -> None:
         return httpx.Response(204)
 
     transport = httpx.MockTransport(handler)
-    asyncio.run(deliver_job(UUID(job_id), transport))
+    assert asyncio.run(deliver_job(UUID(job_id), transport)) is JobStatus.queued
     retried = _read(client, workflow_id, run_id)
     assert retried["job_status"] == "queued"
     assert retried["attempts"] == 1
     assert "job_retrying" in retried["audit"]
 
-    asyncio.run(deliver_job(UUID(job_id), transport))
+    assert asyncio.run(deliver_job(UUID(job_id), transport)) is JobStatus.succeeded
     done = _read(client, workflow_id, run_id)
     assert done["job_status"] == "succeeded"
     assert done["status"] == "succeeded"
@@ -117,13 +120,24 @@ def test_missing_job_is_a_no_op() -> None:
     asyncio.run(deliver_job(uuid4()))
 
 
-def test_celery_task_delegates(monkeypatch) -> None:
+@pytest.mark.parametrize("status", [JobStatus.succeeded, JobStatus.failed, None])
+def test_celery_task_stops_once_the_job_is_settled(monkeypatch, status) -> None:
     seen: dict[str, UUID] = {}
 
-    async def fake(job_id: UUID, transport=None) -> None:
+    async def fake(job_id: UUID, transport=None) -> JobStatus | None:
         seen["job_id"] = job_id
+        return status
 
     monkeypatch.setattr("handoff.workers.tasks.deliver_job", fake)
     job_id = uuid4()
     assert deliver_job_task(str(job_id)) == str(job_id)
     assert seen["job_id"] == job_id
+
+
+def test_celery_task_reschedules_a_job_that_is_queued_again(monkeypatch) -> None:
+    async def fake(job_id: UUID, transport=None) -> JobStatus:
+        return JobStatus.queued
+
+    monkeypatch.setattr("handoff.workers.tasks.deliver_job", fake)
+    with pytest.raises(Retry):
+        deliver_job_task(str(uuid4()))
