@@ -5,9 +5,9 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from flowforge.api.deps import get_current_user, get_db_session
-from flowforge.api.schemas import OrganizationCreateRequest, OrganizationRead
-from flowforge.db.models import AuditAction, AuditLog, Membership, Organization, TenantRole, User
+from handoff.api.deps import get_current_user, get_db_session
+from handoff.api.schemas import OrganizationCreateRequest, OrganizationRead
+from handoff.db.models import AuditAction, AuditLog, Membership, Organization, TenantRole, User
 
 router = APIRouter(prefix="/organizations", tags=["organizations"])
 

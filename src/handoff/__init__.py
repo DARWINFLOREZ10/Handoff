@@ -1,4 +1,4 @@
-"""FlowForge Platform application package."""
+"""Handoff application package."""
 
 __all__ = ["__version__"]
 

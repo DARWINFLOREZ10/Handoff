@@ -7,9 +7,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from flowforge.api.deps import get_current_user, get_db_session, require_member
-from flowforge.api.schemas import RunCreateRequest, RunRead, WorkflowCreateRequest, WorkflowRead
-from flowforge.db.models import (
+from handoff.api.deps import get_current_user, get_db_session, require_member
+from handoff.api.schemas import RunCreateRequest, RunRead, WorkflowCreateRequest, WorkflowRead
+from handoff.db.models import (
     AuditAction,
     AuditLog,
     ExecutionStatus,
@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 
 def enqueue_delivery(job_id: UUID) -> None:
-    from flowforge.workers.tasks import deliver_job_task
+    from handoff.workers.tasks import deliver_job_task
 
     try:
         deliver_job_task.delay(str(job_id))

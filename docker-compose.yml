@@ -3,7 +3,7 @@ services:
     build: .
     env_file:
       - .env
-    command: uvicorn flowforge.main:app --host 0.0.0.0 --port 8000 --reload
+    command: uvicorn handoff.main:app --host 0.0.0.0 --port 8000 --reload
     volumes:
       - .:/app
     ports:
@@ -16,7 +16,7 @@ services:
     build: .
     env_file:
       - .env
-    command: celery -A flowforge.workers.celery_app.celery_app worker --loglevel=info
+    command: celery -A handoff.workers.celery_app.celery_app worker --loglevel=info
     volumes:
       - .:/app
     depends_on:
@@ -26,9 +26,9 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: flowforge
-      POSTGRES_USER: flowforge
-      POSTGRES_PASSWORD: flowforge
+      POSTGRES_DB: handoff
+      POSTGRES_USER: handoff
+      POSTGRES_PASSWORD: handoff
     ports:
       - "5432:5432"
     volumes:

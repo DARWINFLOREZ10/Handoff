@@ -3,9 +3,9 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from flowforge.api.router import api_router
-from flowforge.core.config import get_settings
-from flowforge.core.logging import configure_logging
+from handoff.api.router import api_router
+from handoff.core.config import get_settings
+from handoff.core.logging import configure_logging
 
 
 def create_app() -> FastAPI:

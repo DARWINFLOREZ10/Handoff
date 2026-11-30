@@ -10,7 +10,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from flowforge.db.base import Base
+from handoff.db.base import Base
 
 
 class TenantRole(str, Enum):

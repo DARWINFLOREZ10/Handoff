@@ -7,7 +7,7 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from flowforge.db.models import (
+from handoff.db.models import (
     AuditAction,
     AuditLog,
     ExecutionStatus,
@@ -15,7 +15,7 @@ from flowforge.db.models import (
     JobStatus,
     WorkflowExecution,
 )
-from flowforge.db.session import async_session_factory
+from handoff.db.session import async_session_factory
 
 
 async def post_step(

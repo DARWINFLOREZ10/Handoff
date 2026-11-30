@@ -13,13 +13,13 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_DB: flowforge
-          POSTGRES_USER: flowforge
-          POSTGRES_PASSWORD: flowforge
+          POSTGRES_DB: handoff
+          POSTGRES_USER: handoff
+          POSTGRES_PASSWORD: handoff
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U flowforge -d flowforge"
+          --health-cmd "pg_isready -U handoff -d handoff"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -30,7 +30,7 @@ jobs:
           - 6379:6379
 
     env:
-      DATABASE_URL: postgresql+asyncpg://flowforge:flowforge@localhost:5432/flowforge
+      DATABASE_URL: postgresql+asyncpg://handoff:handoff@localhost:5432/handoff
       REDIS_URL: redis://localhost:6379/0
       JWT_SECRET_KEY: ci-secret
       CELERY_BROKER_URL: redis://localhost:6379/1
@@ -50,4 +50,4 @@ jobs:
       - name: Test
         run: pytest
       - name: Build Docker image
-        run: docker build -t flowforge-platform:ci .
+        run: docker build -t handoff:ci .

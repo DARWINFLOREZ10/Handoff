@@ -6,8 +6,8 @@ from uuid import UUID, uuid4
 
 import httpx
 
-from flowforge.workers.delivery import deliver_job
-from flowforge.workers.tasks import deliver_job_task
+from handoff.workers.delivery import deliver_job
+from handoff.workers.tasks import deliver_job_task
 
 
 def _start(client) -> tuple[str, str, str]:
@@ -111,7 +111,7 @@ def test_celery_task_delegates(monkeypatch) -> None:
     async def fake(job_id: UUID, transport=None) -> None:
         seen["job_id"] = job_id
 
-    monkeypatch.setattr("flowforge.workers.tasks.deliver_job", fake)
+    monkeypatch.setattr("handoff.workers.tasks.deliver_job", fake)
     job_id = uuid4()
     assert deliver_job_task(str(job_id)) == str(job_id)
     assert seen["job_id"] == job_id
