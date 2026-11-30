@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 
 from handoff import __version__
 from handoff.api.errors import install_error_handlers
@@ -61,5 +62,10 @@ def create_app() -> FastAPI:
     application.middleware("http")(_log_request)
     install_error_handlers(application)
     application.include_router(health.router)
+
+    @application.get("/", include_in_schema=False)
+    async def root() -> RedirectResponse:
+        return RedirectResponse("/docs")
+
     application.include_router(api_router, prefix=settings.api_v1_prefix)
     return application
