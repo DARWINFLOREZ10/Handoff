@@ -4,6 +4,8 @@
 
 A workflow run that leaves the request. I commit the run and its job together. A worker performs one HTTP step, with a retry budget and an idempotency key. Tenant routes require a membership row.
 
+**Live:** [handoff-api-e29h.onrender.com](https://handoff-api-e29h.onrender.com/docs). It runs on free plans, so the first request after a quiet spell takes about a minute.
+
 **Status:** I built this as a portfolio system. One step type, one worker process, no production customers.
 
 ## Problem
