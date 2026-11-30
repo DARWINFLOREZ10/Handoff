@@ -46,3 +46,10 @@ def test_ready_reports_an_unreachable_database(
 
     assert response.status_code == 503
     assert response.json()["checks"] == {"database": "error", "redis": "ok"}
+
+
+def test_root_redirects_to_the_docs(client: TestClient) -> None:
+    response = client.get("/", follow_redirects=False)
+
+    assert response.status_code == 307
+    assert response.headers["location"] == "/docs"
