@@ -5,11 +5,10 @@ from uuid import UUID
 
 from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError, jwt
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from handoff.core.config import get_settings
+from handoff.core.security import decode_token
 from handoff.db.models import Membership, Organization, User
 from handoff.db.session import get_async_session
 
@@ -25,14 +24,9 @@ async def get_current_user(
     token: str = Depends(oauth2_scheme),
     session: AsyncSession = Depends(get_db_session),
 ) -> User:
-    settings = get_settings()
     try:
-        payload = jwt.decode(token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm])
-        subject = payload.get("sub")
-        if not subject:
-            raise ValueError("Missing subject")
-        user_id = UUID(subject)
-    except (JWTError, ValueError) as exc:
+        user_id = UUID(decode_token(token))
+    except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid authentication token."
         ) from exc

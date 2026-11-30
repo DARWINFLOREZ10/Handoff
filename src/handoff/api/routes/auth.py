@@ -3,7 +3,6 @@ from __future__ import annotations
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from jose import JWTError, jwt
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,10 +13,11 @@ from handoff.api.schemas import (
     RegisterRequest,
     TokenPairResponse,
 )
-from handoff.core.config import get_settings
 from handoff.core.security import (
+    InvalidTokenError,
     create_access_token,
     create_refresh_token,
+    decode_token,
     hash_password,
     verify_password,
 )
@@ -105,18 +105,10 @@ async def login(
 
 @router.post("/refresh-token", response_model=TokenPairResponse)
 async def refresh_token(payload: RefreshTokenRequest) -> TokenPairResponse:
-    settings = get_settings()
     try:
-        decoded = jwt.decode(
-            payload.refresh_token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm]
-        )
-    except JWTError as exc:
+        subject = decode_token(payload.refresh_token, "refresh")
+    except InvalidTokenError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid refresh token."
         ) from exc
-    subject = str(decoded.get("sub", ""))
-    if not subject or decoded.get("type") != "refresh":
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid refresh token."
-        )
     return _tokens(subject)
