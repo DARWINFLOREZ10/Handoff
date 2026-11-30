@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from handoff import __version__
 from handoff.api.errors import install_error_handlers
 from handoff.api.router import api_router
+from handoff.api.routes import health
 from handoff.core.config import get_settings
 from handoff.core.logging import configure_logging, log_context
 
@@ -59,10 +60,6 @@ def create_app() -> FastAPI:
     )
     application.middleware("http")(_log_request)
     install_error_handlers(application)
+    application.include_router(health.router)
     application.include_router(api_router, prefix=settings.api_v1_prefix)
-
-    @application.get("/health", tags=["system"])
-    async def healthcheck() -> dict[str, str]:
-        return {"status": "ok", "service": settings.app_name}
-
     return application
