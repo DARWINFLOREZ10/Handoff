@@ -25,7 +25,7 @@ async def get_current_user(
     session: AsyncSession = Depends(get_db_session),
 ) -> User:
     try:
-        user_id = UUID(decode_token(token))
+        user_id = UUID(decode_token(token, "access"))
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid authentication token."

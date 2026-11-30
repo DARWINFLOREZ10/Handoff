@@ -46,7 +46,7 @@ def create_refresh_token(subject: str) -> str:
     return create_token(subject, "refresh", timedelta(days=days))
 
 
-def decode_token(token: str, expected_type: str | None = None) -> str:
+def decode_token(token: str, expected_type: str) -> str:
     """Return the subject of a valid token of the expected type."""
 
     settings = get_settings()
@@ -60,8 +60,6 @@ def decode_token(token: str, expected_type: str | None = None) -> str:
     except jwt.PyJWTError as exc:
         raise InvalidTokenError(str(exc)) from exc
     subject = payload["sub"]
-    if not isinstance(subject, str) or not subject:
-        raise InvalidTokenError("Unexpected token subject.")
-    if expected_type is not None and payload["type"] != expected_type:
-        raise InvalidTokenError("Unexpected token type.")
+    if not isinstance(subject, str) or not subject or payload["type"] != expected_type:
+        raise InvalidTokenError("Unexpected token subject or type.")
     return subject
