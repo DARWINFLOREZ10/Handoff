@@ -2,15 +2,15 @@ from __future__ import annotations
 
 from celery import Celery
 
-from flowforge.core.config import get_settings
+from handoff.core.config import get_settings
 
 settings = get_settings()
 
 celery_app = Celery(
-    "flowforge",
+    "handoff",
     broker=settings.celery_broker_url,
     backend=settings.celery_result_backend,
-    include=["flowforge.workers.tasks"],
+    include=["handoff.workers.tasks"],
 )
 
 celery_app.conf.update(

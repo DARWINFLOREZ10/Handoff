@@ -40,7 +40,7 @@ docker compose up --build
 
 For a database on localhost instead of the compose network, point `DATABASE_URL` at `127.0.0.1`. Apply the schema with `alembic upgrade head` if you are not starting from an empty volume that the tests migrate themselves.
 
-API: `http://127.0.0.1:8000/docs`. The worker container runs `celery -A flowforge.workers.celery_app.celery_app worker`.
+API: `http://127.0.0.1:8000/docs`. The worker container runs `celery -A handoff.workers.celery_app.celery_app worker`.
 
 ## Tests
 

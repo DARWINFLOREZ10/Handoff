@@ -3,7 +3,7 @@ requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "flowforge-platform"
+name = "handoff"
 version = "0.1.0"
 description = "Handoff runs one workflow step off the request path, with membership checks and a committed job."
 readme = "README.md"
@@ -53,7 +53,7 @@ ignore = ["B008", "UP042"]
 # the string values of these enums, so the explicit str + Enum form is retained.
 
 [tool.pytest.ini_options]
-addopts = "--strict-markers --cov=flowforge --cov-report=term-missing --cov-fail-under=80"
+addopts = "--strict-markers --cov=handoff --cov-report=term-missing --cov-fail-under=80"
 testpaths = ["tests"]
 asyncio_mode = "auto"
 

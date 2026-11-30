@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 os.environ.setdefault(
-    "DATABASE_URL", "postgresql+asyncpg://flowforge:flowforge@127.0.0.1:5432/flowforge"
+    "DATABASE_URL", "postgresql+asyncpg://handoff:handoff@127.0.0.1:5432/handoff"
 )
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key")
 os.environ.setdefault("CELERY_BROKER_URL", "redis://127.0.0.1:6399/1")
@@ -16,7 +16,7 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
-from flowforge.app import create_app
+from handoff.app import create_app
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -44,6 +44,6 @@ def client():
 
 @pytest.fixture(autouse=True)
 def no_broker(monkeypatch: pytest.MonkeyPatch) -> None:
-    from flowforge.workers import tasks
+    from handoff.workers import tasks
 
     monkeypatch.setattr(tasks.deliver_job_task, "delay", lambda job_id: job_id)

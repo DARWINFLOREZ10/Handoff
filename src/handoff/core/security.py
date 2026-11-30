@@ -6,7 +6,7 @@ from typing import Any
 from jose import jwt
 from passlib.context import CryptContext
 
-from flowforge.core.config import get_settings
+from handoff.core.config import get_settings
 
 password_context = CryptContext(schemes=["pbkdf2_sha256", "bcrypt"], deprecated="auto")
 

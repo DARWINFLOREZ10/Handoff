@@ -7,21 +7,21 @@ from jose import JWTError, jwt
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from flowforge.api.deps import get_db_session
-from flowforge.api.schemas import (
+from handoff.api.deps import get_db_session
+from handoff.api.schemas import (
     LoginRequest,
     RefreshTokenRequest,
     RegisterRequest,
     TokenPairResponse,
 )
-from flowforge.core.config import get_settings
-from flowforge.core.security import (
+from handoff.core.config import get_settings
+from handoff.core.security import (
     create_access_token,
     create_refresh_token,
     hash_password,
     verify_password,
 )
-from flowforge.db.models import AuditAction, AuditLog, Membership, Organization, TenantRole, User
+from handoff.db.models import AuditAction, AuditLog, Membership, Organization, TenantRole, User
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 

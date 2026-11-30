@@ -5,9 +5,9 @@ from logging.config import fileConfig
 from sqlalchemy import engine_from_config, pool
 
 from alembic import context
-from flowforge.core.config import get_settings
-from flowforge.db import models  # noqa: F401
-from flowforge.db.base import Base
+from handoff.core.config import get_settings
+from handoff.db import models  # noqa: F401
+from handoff.db.base import Base
 
 config = context.config
 

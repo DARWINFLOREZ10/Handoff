@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, EmailStr, Field, HttpUrl
 
-from flowforge.db.models import ExecutionStatus, JobStatus
+from handoff.db.models import ExecutionStatus, JobStatus
 
 
 class TokenPairResponse(BaseModel):

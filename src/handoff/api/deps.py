@@ -9,9 +9,9 @@ from jose import JWTError, jwt
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from flowforge.core.config import get_settings
-from flowforge.db.models import Membership, Organization, User
-from flowforge.db.session import get_async_session
+from handoff.core.config import get_settings
+from handoff.db.models import Membership, Organization, User
+from handoff.db.session import get_async_session
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 

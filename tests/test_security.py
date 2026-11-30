@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from flowforge.core.security import create_access_token, hash_password, verify_password
+from handoff.core.security import create_access_token, hash_password, verify_password
 
 
 def test_password_hash_roundtrip() -> None:
