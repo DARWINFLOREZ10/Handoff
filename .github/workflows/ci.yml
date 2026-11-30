@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
 
 jobs:
@@ -13,13 +13,13 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_DB: flowforge
-          POSTGRES_USER: flowforge
-          POSTGRES_PASSWORD: flowforge
+          POSTGRES_DB: handoff
+          POSTGRES_USER: handoff
+          POSTGRES_PASSWORD: handoff
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U flowforge -d flowforge"
+          --health-cmd "pg_isready -U handoff -d handoff"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -28,26 +28,38 @@ jobs:
         image: redis:7-alpine
         ports:
           - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     env:
-      DATABASE_URL: postgresql+asyncpg://flowforge:flowforge@localhost:5432/flowforge
+      ENVIRONMENT: test
+      DATABASE_URL: postgresql+asyncpg://handoff:handoff@localhost:5432/handoff
       REDIS_URL: redis://localhost:6379/0
-      JWT_SECRET_KEY: ci-secret
-      CELERY_BROKER_URL: redis://localhost:6379/1
-      CELERY_RESULT_BACKEND: redis://localhost:6379/2
+      JWT_SECRET_KEY: ci-secret-key-that-is-long-enough-for-hs256
 
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
       - name: Lint
-        run: ruff check src tests
+        run: |
+          ruff check src tests alembic
+          ruff format --check src tests alembic
+      - name: Type check
+        run: mypy src
+      - name: Migrations apply, revert, and reapply
+        run: alembic upgrade head && alembic downgrade base && alembic upgrade head
       - name: Test
         run: pytest
       - name: Build Docker image
-        run: docker build -t flowforge-platform:ci .
+        run: docker build -t handoff:ci .

@@ -6,7 +6,7 @@ A workflow step that runs inside the request is lost when the client disconnects
 
 ## Decision
 
-`POST /workflows/{id}/runs` inserts the run, the job, and the audit row, then commits once. Only after that commit does the API ask Celery to deliver the job. The worker locks the job, POSTs `definition.url` with `Idempotency-Key` set to the job id, and commits the outcome. A failed attempt goes back to `queued` until `attempts` reaches `max_retries` (3). A succeeded or failed job is not sent again.
+`POST /workflows/{id}/runs` inserts the run, the job, and the audit row, then commits once. Only after that commit does the API ask Celery to deliver the job. The worker locks the job, POSTs `definition.url` with `Idempotency-Key` set to the job id, and commits the outcome. A failed attempt goes back to `queued` and the task schedules the next one, until `attempts` reaches `max_retries` (3). The row decides when to stop, not Celery's retry counter. A succeeded or failed job is not sent again.
 
 Every route that takes `X-Tenant-ID` loads a membership for that user. Missing organization is 404. An organization the user does not belong to is 403.
 

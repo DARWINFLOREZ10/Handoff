@@ -1,0 +1,27 @@
+# Loaded by a plain `docker compose up`. `docker compose -f docker-compose.yml up` skips it
+# and runs the image exactly as it is deployed.
+x-source: &source
+  environment:
+    PYTHONPATH: /app/src
+  volumes:
+    - ./src:/app/src:ro
+    - ./alembic:/app/alembic:ro
+
+services:
+  api:
+    <<: *source
+    command:
+      - sh
+      - -c
+      - alembic upgrade head && exec uvicorn handoff.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/src
+
+  worker:
+    <<: *source
+
+  postgres:
+    ports:
+      - "5432:5432"
+
+  redis:
+    ports:
+      - "6379:6379"

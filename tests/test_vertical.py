@@ -4,8 +4,8 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import event
 
-from flowforge.api.routes.workflows import enqueue_delivery
-from flowforge.db.session import engine
+from handoff.api.routes.workflows import enqueue_delivery
+from handoff.db.session import engine
 
 commits: list[int] = []
 event.listen(engine.sync_engine, "commit", lambda _connection: commits.append(1))
@@ -56,6 +56,11 @@ def test_register_login_and_refresh(client) -> None:
     assert rejected.status_code == 401
     garbage = client.post("/api/v1/auth/refresh-token", json={"refresh_token": "not-a-jwt"})
     assert garbage.status_code == 401
+    refresh_as_access = client.get(
+        "/api/v1/organizations",
+        headers={"Authorization": f"Bearer {logged_in.json()['refresh_token']}"},
+    )
+    assert refresh_as_access.status_code == 401
 
 
 def test_non_member_is_forbidden_and_missing_org_is_404(client) -> None:
@@ -95,7 +100,7 @@ def test_run_and_job_share_one_commit(client, monkeypatch) -> None:
         seen["commits"] = len(commits)
         seen["job_id"] = job_id
 
-    monkeypatch.setattr("flowforge.workers.tasks.deliver_job_task.delay", delay)
+    monkeypatch.setattr("handoff.workers.tasks.deliver_job_task.delay", delay)
     commits.clear()
     started = client.post(
         f"/api/v1/workflows/{workflow_id}/runs",
@@ -152,5 +157,5 @@ def test_enqueue_swallows_broker_errors(monkeypatch) -> None:
     def boom(_job_id: str) -> None:
         raise ConnectionError("broker down")
 
-    monkeypatch.setattr("flowforge.workers.tasks.deliver_job_task.delay", boom)
+    monkeypatch.setattr("handoff.workers.tasks.deliver_job_task.delay", boom)
     enqueue_delivery(UUID("123e4567-e89b-12d3-a456-426614174000"))

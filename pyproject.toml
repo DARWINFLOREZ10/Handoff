@@ -3,7 +3,7 @@ requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "flowforge-platform"
+name = "handoff"
 version = "0.1.0"
 description = "Handoff runs one workflow step off the request path, with membership checks and a committed job."
 readme = "README.md"
@@ -19,9 +19,10 @@ dependencies = [
   "alembic>=1.13.2",
   "pydantic>=2.8.0",
   "pydantic-settings>=2.4.0",
-  "python-jose[cryptography]>=3.3.0",
-  "passlib[bcrypt]>=1.7.4",
+  "pyjwt>=2.9.0",
+  "pwdlib[argon2]>=0.2.1",
   "celery[redis]>=5.4.0",
+  "redis>=5.0.0",
   "email-validator>=2.2.0",
   "httpx>=0.27.0"
 ]
@@ -32,7 +33,8 @@ dev = [
   "pytest-asyncio>=0.23.7",
   "pytest-cov>=5.0.0",
   "ruff>=0.5.5",
-  "mypy>=1.11.0"
+  "mypy>=1.11.0",
+  "celery-types>=0.22.0"
 ]
 
 [tool.setuptools]
@@ -53,9 +55,10 @@ ignore = ["B008", "UP042"]
 # the string values of these enums, so the explicit str + Enum form is retained.
 
 [tool.pytest.ini_options]
-addopts = "--strict-markers --cov=flowforge --cov-report=term-missing --cov-fail-under=80"
+addopts = "--strict-markers --cov=handoff --cov-report=term-missing --cov-fail-under=80"
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.mypy]
 python_version = "3.12"
@@ -64,4 +67,3 @@ warn_return_any = true
 warn_redundant_casts = true
 warn_unused_ignores = true
 strict = true
-ignore_missing_imports = true
