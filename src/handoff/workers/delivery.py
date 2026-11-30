@@ -38,22 +38,27 @@ async def post_step(
         )
 
 
-async def deliver_job(job_id: UUID, transport: httpx.AsyncBaseTransport | None = None) -> None:
+async def deliver_job(
+    job_id: UUID, transport: httpx.AsyncBaseTransport | None = None
+) -> JobStatus | None:
+    """Make at most one attempt and return the job's status afterwards."""
+
     with log_context(job_id=str(job_id)):
         async with async_session_factory() as session:
-            await _deliver(session, job_id, transport)
+            return await _deliver(session, job_id, transport)
 
 
 async def _deliver(
     session: AsyncSession, job_id: UUID, transport: httpx.AsyncBaseTransport | None
-) -> None:
+) -> JobStatus | None:
     result = await session.execute(select(Job).where(Job.id == job_id).with_for_update())
     job = result.scalar_one_or_none()
     if job is None:
         logger.warning("delivery_skipped", extra={"reason": "job_not_found"})
-        return
+        return None
     with log_context(run_id=str(job.workflow_execution_id)):
         await _attempt(session, job, transport)
+    return job.status
 
 
 async def _attempt(
