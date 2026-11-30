@@ -1,6 +1,6 @@
 # Handoff
 
-[![ci](https://github.com/DARWINFLOREZ10/Handoff/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/DARWINFLOREZ10/Handoff/actions/workflows/ci.yml)
+[![ci](https://github.com/DARWINFLOREZ10/Handoff/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DARWINFLOREZ10/Handoff/actions/workflows/ci.yml)
 
 A workflow run that leaves the request. I commit the run and its job together. A worker performs one HTTP step, with a retry budget and an idempotency key. Tenant routes require a membership row.
 
@@ -109,7 +109,7 @@ CI runs Ruff (lint and format), `mypy --strict`, a migration upgrade, downgrade,
 2. Render reads `render.yaml` and lists `handoff-api`, `handoff-queue`, and `handoff-db`. Apply it.
 3. Render creates the database and the Key Value instance and generates `JWT_SECRET_KEY`.
 4. Each deploy runs `alembic upgrade head` before Uvicorn starts. Render routes traffic only after `/health/ready` answers 200.
-5. Pushes to `master` redeploy the service.
+5. Pushes to `main` redeploy the service.
 
 | Variable | Source | Purpose |
 | --- | --- | --- |
