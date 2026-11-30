@@ -118,9 +118,9 @@ CI runs Ruff (lint and format), `mypy --strict`, a migration upgrade, downgrade,
 | `DATABASE_URL` | API, worker | `fromDatabase: handoff-db` | Render gives `postgresql://`; settings rewrite it to `postgresql+asyncpg://`. |
 | `REDIS_URL` | API, worker | `fromService: handoff-queue` | Celery broker and readiness check. |
 | `PORT` | API | set by Render | Uvicorn listens on it, `8000` otherwise. |
-| `LOG_LEVEL` | API, worker | optional, `INFO` | Root log level. |
-| `CORS_ORIGINS` | API | optional | Comma-separated origins. |
-| `JWT_ACCESS_TOKEN_EXPIRE_MINUTES`, `JWT_REFRESH_TOKEN_EXPIRE_DAYS` | API | optional, `15` and `7` | Token lifetimes. |
+| `LOG_LEVEL` | API, worker | default `INFO` | Root log level. |
+| `CORS_ORIGINS` | API | default `http://localhost:3000` | Comma-separated origins. |
+| `JWT_ACCESS_TOKEN_EXPIRE_MINUTES`, `JWT_REFRESH_TOKEN_EXPIRE_DAYS` | API | default `15` and `7` | Token lifetimes. |
 
 Render has no free plan for background workers, so the worker is on Starter. The web service, Postgres, and Key Value are on free plans: the API sleeps after idle time, free Postgres expires after 30 days, and free Key Value keeps nothing across a restart. A queued job that is lost that way stays `queued` in Postgres.
 
