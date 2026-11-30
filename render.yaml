@@ -1,0 +1,44 @@
+# Everything is on a free plan. Render has no free background worker, so the web service
+# runs the API and the Celery worker in one container (`entrypoint.sh all`). The three
+# resources share one region so they talk over the private network.
+services:
+  - type: web
+    name: handoff-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: /app/scripts/entrypoint.sh all
+    healthCheckPath: /health/ready
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: handoff-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: handoff-queue
+          property: connectionString
+
+  - type: keyvalue
+    name: handoff-queue
+    plan: free
+    region: oregon
+    # The broker holds undelivered jobs; evicting a key would silently drop one.
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
+
+databases:
+  - name: handoff-db
+    plan: free
+    region: oregon
+    databaseName: handoff
+    user: handoff
+    postgresMajorVersion: "16"
+    ipAllowList: []
