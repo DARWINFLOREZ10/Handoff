@@ -7,8 +7,8 @@ from pathlib import Path
 
 os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://handoff:handoff@127.0.0.1:5432/handoff")
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-that-is-long-enough-for-hs256")
-os.environ.setdefault("CELERY_BROKER_URL", "redis://127.0.0.1:6399/1")
-os.environ.setdefault("CELERY_RESULT_BACKEND", "redis://127.0.0.1:6399/2")
+os.environ.setdefault("REDIS_URL", "redis://127.0.0.1:6379/0")
+os.environ.setdefault("ENVIRONMENT", "test")
 
 import psycopg
 import pytest

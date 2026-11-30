@@ -9,6 +9,7 @@ from pwdlib.hashers.argon2 import Argon2Hasher
 
 from handoff.core.config import get_settings
 
+JWT_ALGORITHM = "HS256"
 password_hash = PasswordHash((Argon2Hasher(),))
 
 
@@ -33,7 +34,7 @@ def create_token(subject: str, token_type: str, expires_delta: timedelta) -> str
         "iat": now,
         "exp": now + expires_delta,
     }
-    return jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
+    return jwt.encode(payload, settings.jwt_secret_key, algorithm=JWT_ALGORITHM)
 
 
 def create_access_token(subject: str) -> str:
@@ -54,7 +55,7 @@ def decode_token(token: str, expected_type: str) -> str:
         payload = jwt.decode(
             token,
             settings.jwt_secret_key,
-            algorithms=[settings.jwt_algorithm],
+            algorithms=[JWT_ALGORITHM],
             options={"require": ["sub", "exp", "type"]},
         )
     except jwt.PyJWTError as exc:
