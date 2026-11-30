@@ -50,15 +50,24 @@ def test_unhandled_errors_are_logged_and_hidden(read_logs: LogReader) -> None:
 
 
 def test_request_id_is_echoed_and_logged(client: TestClient, read_logs: LogReader) -> None:
-    response = client.get("/health/live", headers={"X-Request-ID": "req-123"})
-    generated = client.get("/health/live")
+    response = client.get("/api/v1/organizations", headers={"X-Request-ID": "req-123"})
+    generated = client.get("/api/v1/organizations")
 
     assert response.headers["X-Request-ID"] == "req-123"
     assert len(generated.headers["X-Request-ID"]) == 32
     completed = [line for line in read_logs() if line["event"] == "request_completed"]
     assert completed[0]["request_id"] == "req-123"
-    assert completed[0]["status"] == 200
-    assert completed[0]["path"] == "/health/live"
+    assert completed[0]["status"] == 401
+    assert completed[0]["path"] == "/api/v1/organizations"
+
+
+def test_probes_log_below_info_and_uvicorn_access_is_silent(
+    client: TestClient, read_logs: LogReader
+) -> None:
+    client.get("/health/live")
+
+    assert [line for line in read_logs() if line["event"] == "request_completed"] == []
+    assert logging.getLogger("uvicorn.access").propagate is False
 
 
 def test_formatter_merges_context_and_extra() -> None:

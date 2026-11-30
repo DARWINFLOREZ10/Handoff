@@ -17,6 +17,9 @@ from handoff.core.logging import configure_logging, log_context
 
 logger = logging.getLogger("handoff.request")
 
+# Render and Docker probe these every few seconds; at INFO they would bury real traffic.
+_PROBE_PATHS = frozenset({"/health/live", "/health/ready"})
+
 
 async def _log_request(
     request: Request, call_next: Callable[[Request], Awaitable[Response]]
@@ -25,7 +28,8 @@ async def _log_request(
     started = time.perf_counter()
     with log_context(request_id=request_id):
         response = await call_next(request)
-        logger.info(
+        logger.log(
+            logging.DEBUG if request.url.path in _PROBE_PATHS else logging.INFO,
             "request_completed",
             extra={
                 "method": request.method,
