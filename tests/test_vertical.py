@@ -56,6 +56,11 @@ def test_register_login_and_refresh(client) -> None:
     assert rejected.status_code == 401
     garbage = client.post("/api/v1/auth/refresh-token", json={"refresh_token": "not-a-jwt"})
     assert garbage.status_code == 401
+    refresh_as_access = client.get(
+        "/api/v1/organizations",
+        headers={"Authorization": f"Bearer {logged_in.json()['refresh_token']}"},
+    )
+    assert refresh_as_access.status_code == 401
 
 
 def test_non_member_is_forbidden_and_missing_org_is_404(client) -> None:

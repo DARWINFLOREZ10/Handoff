@@ -41,8 +41,8 @@ def test_access_token_carries_subject_and_type() -> None:
 def test_expired_and_tampered_tokens_are_rejected() -> None:
     expired = create_token(SUBJECT, "access", timedelta(seconds=-1))
     with pytest.raises(InvalidTokenError):
-        decode_token(expired)
+        decode_token(expired, "access")
 
     header, payload, signature = create_access_token(SUBJECT).split(".")
     with pytest.raises(InvalidTokenError):
-        decode_token(f"{header}.{payload}.{signature[::-1]}")
+        decode_token(f"{header}.{payload}.{signature[::-1]}", "access")
