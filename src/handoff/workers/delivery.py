@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
@@ -8,6 +9,7 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from handoff.core.logging import log_context
 from handoff.db.models import (
     AuditAction,
     AuditLog,
@@ -17,6 +19,8 @@ from handoff.db.models import (
     WorkflowExecution,
 )
 from handoff.db.session import async_session_factory
+
+logger = logging.getLogger(__name__)
 
 
 async def post_step(
@@ -35,8 +39,9 @@ async def post_step(
 
 
 async def deliver_job(job_id: UUID, transport: httpx.AsyncBaseTransport | None = None) -> None:
-    async with async_session_factory() as session:
-        await _deliver(session, job_id, transport)
+    with log_context(job_id=str(job_id)):
+        async with async_session_factory() as session:
+            await _deliver(session, job_id, transport)
 
 
 async def _deliver(
@@ -44,7 +49,18 @@ async def _deliver(
 ) -> None:
     result = await session.execute(select(Job).where(Job.id == job_id).with_for_update())
     job = result.scalar_one_or_none()
-    if job is None or job.status in (JobStatus.succeeded, JobStatus.failed):
+    if job is None:
+        logger.warning("delivery_skipped", extra={"reason": "job_not_found"})
+        return
+    with log_context(run_id=str(job.workflow_execution_id)):
+        await _attempt(session, job, transport)
+
+
+async def _attempt(
+    session: AsyncSession, job: Job, transport: httpx.AsyncBaseTransport | None
+) -> None:
+    if job.status in (JobStatus.succeeded, JobStatus.failed):
+        logger.info("delivery_skipped", extra={"reason": "job_finished", "status": job.status})
         return
 
     job.attempts += 1
@@ -84,6 +100,10 @@ async def _deliver(
                 )
             )
         await session.commit()
+        logger.warning(
+            "delivery_failed" if exhausted else "delivery_retrying",
+            extra={"attempts": job.attempts, "max_retries": job.max_retries, "error": message},
+        )
         return
 
     job.status = JobStatus.succeeded
@@ -103,3 +123,7 @@ async def _deliver(
             )
         )
     await session.commit()
+    logger.info(
+        "delivery_succeeded",
+        extra={"attempts": job.attempts, "status_code": response.status_code},
+    )

@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+import io
+import json
+import logging
 import os
 import subprocess
 import sys
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://handoff:handoff@127.0.0.1:5432/handoff")
@@ -15,8 +19,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from handoff.app import create_app
+from handoff.core.logging import JsonFormatter
 
 ROOT = Path(__file__).resolve().parents[1]
+
+LogReader = Callable[[], list[dict[str, object]]]
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -45,3 +52,14 @@ def no_broker(monkeypatch: pytest.MonkeyPatch) -> None:
     from handoff.workers import tasks
 
     monkeypatch.setattr(tasks.deliver_job_task, "delay", lambda job_id: job_id)
+
+
+@pytest.fixture()
+def read_logs() -> Iterator[LogReader]:
+    stream = io.StringIO()
+    handler = logging.StreamHandler(stream)
+    handler.setFormatter(JsonFormatter())
+    logger = logging.getLogger("handoff")
+    logger.addHandler(handler)
+    yield lambda: [json.loads(line) for line in stream.getvalue().splitlines()]
+    logger.removeHandler(handler)

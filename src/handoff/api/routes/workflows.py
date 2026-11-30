@@ -31,7 +31,7 @@ def enqueue_delivery(job_id: UUID) -> None:
     try:
         deliver_job_task.delay(str(job_id))
     except Exception:
-        logger.exception("broker_unavailable job_id=%s", job_id)
+        logger.exception("enqueue_failed", extra={"job_id": str(job_id)})
 
 
 def _workflow_read(workflow: Workflow) -> WorkflowRead:

@@ -81,6 +81,18 @@ def test_failure_retries_then_success_is_not_sent_twice(client) -> None:
     assert calls["n"] == 2
 
 
+def test_worker_logs_carry_job_and_run_ids(client, read_logs) -> None:
+    _workflow_id, run_id, job_id = _start(client)
+    transport = httpx.MockTransport(lambda _request: httpx.Response(500))
+
+    asyncio.run(deliver_job(UUID(job_id), transport))
+
+    [line] = [line for line in read_logs() if line["event"] == "delivery_retrying"]
+    assert line["job_id"] == job_id
+    assert line["run_id"] == run_id
+    assert line["attempts"] == 1
+
+
 def test_attempt_budget_marks_the_job_failed(client) -> None:
     workflow_id, run_id, job_id = _start(client)
     calls = {"n": 0}
