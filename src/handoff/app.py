@@ -18,6 +18,25 @@ from handoff.core.logging import configure_logging, log_context
 
 logger = logging.getLogger("handoff.request")
 
+DOCS_DESCRIPTION = """
+Runs one HTTP workflow step off the request path. The run and its job commit together, and a
+worker delivers the step with an idempotency key and a three-attempt budget.
+
+**Try it here.** No account is needed beforehand:
+
+1. `POST /api/v1/auth/register` with any email and a password of at least 8 characters.
+2. **Authorize**: that email as *username*, the same password. Leave *client_id* and
+   *client_secret* empty.
+3. `GET /api/v1/organizations` returns the organization created for you. Send its `id` as
+   `X-Tenant-ID` on the workflow routes.
+4. `POST /api/v1/workflows` with a `target_url` (`https://httpbin.org/post` works), start a run
+   with `POST /api/v1/workflows/{workflow_id}/runs`, and read it back with
+   `GET /api/v1/workflows/{workflow_id}/runs/{run_id}`.
+
+The instance runs on a free plan and sleeps when idle, so the first request can take a minute.
+Source: [github.com/DARWINFLOREZ10/Handoff](https://github.com/DARWINFLOREZ10/Handoff).
+"""
+
 # Render and Docker probe these every few seconds; at INFO they would bury real traffic.
 _PROBE_PATHS = frozenset({"/health/live", "/health/ready"})
 
@@ -50,6 +69,7 @@ def create_app() -> FastAPI:
     application = FastAPI(
         title=settings.app_name,
         version=__version__,
+        description=DOCS_DESCRIPTION,
         docs_url="/docs",
         redoc_url="/redoc",
         openapi_url=f"{settings.api_v1_prefix}/openapi.json",
