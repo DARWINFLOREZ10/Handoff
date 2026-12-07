@@ -2,7 +2,9 @@
 
 [![ci](https://github.com/DARWINFLOREZ10/Handoff/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DARWINFLOREZ10/Handoff/actions/workflows/ci.yml)
 
-A workflow run that leaves the request. I commit the run and its job together. A worker performs one HTTP step, with a retry budget and an idempotency key. Tenant routes require a membership row.
+A multi-tenant API that runs a workflow step in a background worker instead of inside the HTTP request. I commit the run and its job together. A worker performs one HTTP step, with a retry budget and an idempotency key. Tenant routes require a membership row.
+
+**Stack:** Python 3.12, FastAPI, SQLAlchemy 2 (async), PostgreSQL 16, Alembic, Celery, Redis, JWT auth, Docker, Render. CI runs Ruff, `mypy --strict`, migrations up and down, and pytest with an 80% coverage floor.
 
 **Live:** [handoff-api-e29h.onrender.com](https://handoff-api-e29h.onrender.com/docs). It runs on free plans, so the first request after a quiet spell takes about a minute.
 
