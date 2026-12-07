@@ -2,9 +2,11 @@
 
 [![ci](https://github.com/DARWINFLOREZ10/Handoff/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DARWINFLOREZ10/Handoff/actions/workflows/ci.yml)
 
-A workflow run that leaves the request. I commit the run and its job together. A worker performs one HTTP step, with a retry budget and an idempotency key. Tenant routes require a membership row.
+A multi-tenant API that runs a workflow step in a background worker instead of inside the HTTP request. I commit the run and its job together. A worker performs one HTTP step, with a retry budget and an idempotency key. Tenant routes require a membership row.
 
-**Live:** [handoff-api-e29h.onrender.com](https://handoff-api-e29h.onrender.com/docs). It runs on free plans, so the first request after a quiet spell takes about a minute.
+**Stack:** Python 3.12, FastAPI, SQLAlchemy 2 (async), PostgreSQL 16, Alembic, Celery, Redis, JWT auth, Docker, Render. CI runs Ruff, `mypy --strict`, migrations up and down, and pytest with an 80% coverage floor.
+
+**Live:** [handoff-api-e29h.onrender.com](https://handoff-api-e29h.onrender.com/docs). Register there, then use **Authorize** with the same email and password; the page lists the steps. It runs on free plans, so the first request after a quiet spell takes about a minute.
 
 **Status:** I built this as a portfolio system. One step type, one worker process, no production customers.
 
@@ -29,7 +31,7 @@ flowchart LR
 - **One commit.** The run, the job, and the `run_queued` audit row commit together. The API enqueues only after that commit. If the broker is down, the job stays `queued`.
 - **One step.** The worker POSTs the workflow URL with the run payload and `Idempotency-Key: <job id>`. A failed attempt returns the job to `queued` and the task schedules the next one 15 s, then 30 s, later. After three attempts the job is `failed`. A finished job is not sent again.
 
-Register and login issue a JWT. Registration also creates a personal organization the user owns. `POST /api/v1/workflows` stores `target_url`. `POST /api/v1/workflows/{id}/runs` starts a run. `GET /api/v1/workflows/{id}/runs/{run_id}` returns status, attempts, and audit actions.
+Register and login issue a JWT. `/auth/token` takes the same credentials as a form, which is what the **Authorize** button in `/docs` sends. Registration also creates a personal organization the user owns. `POST /api/v1/workflows` stores `target_url`. `POST /api/v1/workflows/{id}/runs` starts a run. `GET /api/v1/workflows/{id}/runs/{run_id}` returns status, attempts, and audit actions.
 
 Every error has the same body, `{"error": {"code": "forbidden", "message": "Membership is required."}}`; a 422 adds `fields`. Logs are one JSON object per line. API lines carry `request_id`, which is also returned as `X-Request-ID`. Worker lines carry `job_id` and `run_id`.
 

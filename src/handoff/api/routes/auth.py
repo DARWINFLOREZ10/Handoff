@@ -3,6 +3,7 @@ from __future__ import annotations
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -69,13 +70,10 @@ async def register(
     return _tokens(user.id)
 
 
-@router.post("/login", response_model=TokenPairResponse)
-async def login(
-    payload: LoginRequest, session: AsyncSession = Depends(get_db_session)
-) -> TokenPairResponse:
-    result = await session.execute(select(User).where(User.email == payload.email))
+async def _login(session: AsyncSession, email: str, password: str) -> TokenPairResponse:
+    result = await session.execute(select(User).where(User.email == email))
     user = result.scalar_one_or_none()
-    if user is None or not verify_password(payload.password, user.password_hash):
+    if user is None or not verify_password(password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password."
         )
@@ -101,6 +99,23 @@ async def login(
         )
         await session.commit()
     return _tokens(user.id)
+
+
+@router.post("/login", response_model=TokenPairResponse)
+async def login(
+    payload: LoginRequest, session: AsyncSession = Depends(get_db_session)
+) -> TokenPairResponse:
+    return await _login(session, str(payload.email), payload.password)
+
+
+# OAuth2's password flow posts a form, which is what the Authorize button in /docs sends;
+# /login keeps its JSON body for every other client.
+@router.post("/token", response_model=TokenPairResponse, summary="Login (form, for /docs)")
+async def token(
+    form: OAuth2PasswordRequestForm = Depends(),
+    session: AsyncSession = Depends(get_db_session),
+) -> TokenPairResponse:
+    return await _login(session, form.username, form.password)
 
 
 @router.post("/refresh-token", response_model=TokenPairResponse)
