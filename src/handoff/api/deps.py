@@ -12,7 +12,7 @@ from handoff.core.security import decode_token
 from handoff.db.models import Membership, Organization, User
 from handoff.db.session import get_async_session
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/token")
 
 
 async def get_db_session() -> AsyncIterator[AsyncSession]:
