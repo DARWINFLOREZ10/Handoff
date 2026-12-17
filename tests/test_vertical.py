@@ -159,3 +159,19 @@ def test_enqueue_swallows_broker_errors(monkeypatch) -> None:
 
     monkeypatch.setattr("handoff.workers.tasks.deliver_job_task.delay", boom)
     enqueue_delivery(UUID("123e4567-e89b-12d3-a456-426614174000"))
+
+
+def test_docs_authorize_form_logs_in(client) -> None:
+    register(client, "form@example.com", "Form")
+    form = {"username": "form@example.com", "password": "password123", "grant_type": "password"}
+
+    issued = client.post("/api/v1/auth/token", data=form)
+    assert issued.status_code == 200, issued.text
+    token = issued.json()["access_token"]
+    orgs = client.get("/api/v1/organizations", headers={"Authorization": f"Bearer {token}"})
+    assert orgs.status_code == 200
+
+    wrong = client.post("/api/v1/auth/token", data={**form, "password": "wrong-pass"})
+    assert wrong.status_code == 401
+    scheme = client.get("/api/v1/openapi.json").json()["components"]["securitySchemes"]
+    assert scheme["OAuth2PasswordBearer"]["flows"]["password"]["tokenUrl"] == "/api/v1/auth/token"
